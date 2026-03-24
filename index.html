@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSA Wait Times — Live Airport Security</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">TSA Wait Times</span>
+            <span class="brand-sub">Live Security Checkpoint Data</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="last-updated">
+            <span class="update-dot"></span>
+            <span id="last-updated-text">Updated just now</span>
+          </div>
+          <button class="refresh-btn" id="refresh-btn" onclick="refreshData()">
+            <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <polyline points="1 20 1 14 7 14"/>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Stats Bar -->
+    <div class="stats-bar">
+      <div class="stats-inner">
+        <div class="stat">
+          <span class="stat-value" id="stat-airports">12</span>
+          <span class="stat-label">Airports</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value green" id="stat-low">—</span>
+          <span class="stat-label">Low Wait</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value yellow" id="stat-medium">—</span>
+          <span class="stat-label">Moderate Wait</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value red" id="stat-high">—</span>
+          <span class="stat-label">High Wait</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-value" id="stat-avg">—</span>
+          <span class="stat-label">Avg Wait (min)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="controls">
+      <div class="controls-inner">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search airports by name or code…"
+            oninput="filterAirports()"
+          />
+          <button class="search-clear" id="search-clear" onclick="clearSearch()" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all" onclick="setFilter('all', this)">All</button>
+          <button class="pill" data-filter="green" onclick="setFilter('green', this)">
+            <span class="pill-dot green"></span>Low (&lt;15 min)
+          </button>
+          <button class="pill" data-filter="yellow" onclick="setFilter('yellow', this)">
+            <span class="pill-dot yellow"></span>Moderate
+          </button>
+          <button class="pill" data-filter="red" onclick="setFilter('red', this)">
+            <span class="pill-dot red"></span>High (&gt;30 min)
+          </button>
+          <button class="pill" onclick="sortByWait()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;margin-right:4px">
+              <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+            </svg>
+            Sort by Wait
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Airport Grid -->
+    <main class="main">
+      <div class="grid" id="airport-grid">
+        <!-- Cards injected by JS -->
+      </div>
+      <div class="no-results" id="no-results" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <p>No airports match your search.</p>
+        <button onclick="clearSearch()">Clear search</button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot green"></span>Under 15 min</span>
+          <span class="legend-item"><span class="legend-dot yellow"></span>15–30 min</span>
+          <span class="legend-item"><span class="legend-dot red"></span>Over 30 min</span>
+        </div>
+        <p class="disclaimer">
+          Wait times are estimated and may vary. Data refreshes automatically every 5 minutes.
+          <br/>Not affiliated with TSA or any government agency.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
